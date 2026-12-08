@@ -1,3 +1,10 @@
+> **Personal fork, modified.** This is a modified copy of FUTO Keyboard for personal, non-commercial use only,
+> under the [FUTO Source First License 1.1](LICENSE.md). It is not affiliated with or endorsed by FUTO.
+> Changes: compact floating keyboard by default; smaller bottom inset under docked keys; keyboard background
+> opacity slider (Settings > Theme); optional on-device NVIDIA Parakeet TDT 0.6B v3 voice engine via sherpa-onnx
+> (Settings > Voice Input, one-tap model download from Hugging Face, which adds the INTERNET permission);
+> arm64-v8a only. Build on Windows with `PYTHONUTF8=1`.
+
 # FUTO Keyboard
 
 The goal is to make a good modern keyboard that stays offline and doesn't spy on you. This keyboard is a fork of [LatinIME, The Android Open-Source Keyboard](https://android.googlesource.com/platform/packages/inputmethods/LatinIME), with significant changes made to it.

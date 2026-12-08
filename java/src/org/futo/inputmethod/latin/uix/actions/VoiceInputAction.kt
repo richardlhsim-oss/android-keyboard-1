@@ -48,6 +48,8 @@ import org.futo.inputmethod.latin.uix.utils.ModelOutputSanitizer
 import org.futo.inputmethod.latin.xlm.UserDictionaryObserver
 import org.futo.inputmethod.updates.openURI
 import org.futo.voiceinput.shared.ModelDoesNotExistException
+import org.futo.inputmethod.latin.uix.voice.Parakeet
+import org.futo.inputmethod.latin.uix.voice.USE_PARAKEET
 import org.futo.voiceinput.shared.RecognizerView
 import org.futo.voiceinput.shared.RecognizerViewListener
 import org.futo.voiceinput.shared.RecognizerViewSettings
@@ -160,7 +162,8 @@ private class VoiceInputActionWindow(
                 requestAudioFocus = requestAudioFocus,
                 canExpandSpace = canExpandSpace,
                 useVADAutoStop = useVAD
-            )
+            ),
+            externalRecognizer = Parakeet.init(context).takeIf { context.getSetting(USE_PARAKEET) && it.isAvailable() }
         )
     }
 

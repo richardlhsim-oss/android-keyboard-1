@@ -40,6 +40,9 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import org.futo.inputmethod.latin.R
 import org.futo.inputmethod.latin.uix.THEME_KEY
+import org.futo.inputmethod.latin.uix.KeyboardBackgroundOpacity
+import org.futo.inputmethod.latin.uix.settings.SettingSlider
+import kotlin.math.roundToInt
 import org.futo.inputmethod.latin.uix.findActivity
 import org.futo.inputmethod.latin.uix.settings.IMPORT_RESOURCE_FILE_REQUEST
 import org.futo.inputmethod.latin.uix.settings.RotatingChevronIcon
@@ -205,6 +208,14 @@ fun ThemeScreen(navController: NavHostController = rememberNavController()) {
     ) { innerPadding ->
         Column(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
             ScreenTitle(stringResource(R.string.theme_settings_title), showBack = true, navController)
+            SettingSlider(
+                title = stringResource(R.string.fork_keyboard_opacity),
+                setting = KeyboardBackgroundOpacity,
+                range = 0.0f..1.0f,
+                transform = { (it * 20).roundToInt() / 20.0f },
+                indicator = { "${(it * 100).roundToInt()}%" },
+                steps = 19
+            )
             ThemePicker({
                 navController.navigate(Route.DeleteTheme(it))
             }, {

@@ -27,6 +27,10 @@ import org.futo.inputmethod.latin.uix.settings.useDataStore
 import org.futo.inputmethod.latin.uix.settings.useDataStoreValue
 import org.futo.inputmethod.latin.uix.settings.userSettingNavigationItem
 import org.futo.inputmethod.latin.uix.settings.userSettingToggleDataStore
+import org.futo.inputmethod.latin.uix.settings.SettingItem
+import org.futo.inputmethod.latin.uix.voice.Parakeet
+import org.futo.inputmethod.latin.uix.voice.USE_PARAKEET
+import kotlin.concurrent.thread
 
 private val visibilityCheckNotSystemVoiceInput = @Composable {
     useDataStoreValue(USE_SYSTEM_VOICE_INPUT) == false
@@ -115,6 +119,33 @@ val VoiceInputMenu = UserSettingsMenu(
                         currOption?.name ?: externalPkg.value))
             }
         },
+
+        UserSetting(name = R.string.fork_parakeet_title) {
+            val context = LocalContext.current
+            val useParakeet = useDataStore(USE_PARAKEET)
+            val progress = Parakeet.downloadProgress.value
+            val available = remember(progress) { Parakeet.init(context).isAvailable() }
+            SettingItem(
+                title = stringResource(R.string.fork_parakeet_title),
+                subtitle = when {
+                    progress != null && progress < 0f -> stringResource(R.string.fork_parakeet_failed)
+                    progress != null -> stringResource(R.string.fork_parakeet_downloading, (progress * 100).toInt())
+                    !available -> stringResource(R.string.fork_parakeet_download)
+                    useParakeet.value -> stringResource(R.string.fork_parakeet_active)
+                    else -> stringResource(R.string.fork_parakeet_inactive)
+                },
+                onClick = {
+                    when {
+                        progress != null && progress >= 0f -> {}
+                        !available -> {
+                            Parakeet.downloadProgress.value = 0f
+                            thread { Parakeet.download(); if (Parakeet.isAvailable()) useParakeet.setValue(true) }
+                        }
+                        else -> useParakeet.setValue(!useParakeet.value)
+                    }
+                }
+            ) {}
+        }.copy(visibilityCheck = visibilityCheckNotSystemVoiceInput),
 
         //if(!systemVoiceInput.value) {
         userSettingToggleDataStore(

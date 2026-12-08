@@ -46,6 +46,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.tappableElement
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -66,6 +67,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
@@ -135,6 +137,8 @@ import org.futo.inputmethod.latin.uix.settings.DataStoreCacheProvider
 import org.futo.inputmethod.latin.uix.settings.pages.ActionBarDisplayedSetting
 import org.futo.inputmethod.latin.uix.settings.pages.InlineAutofillSetting
 import org.futo.inputmethod.latin.uix.settings.useDataStore
+import org.futo.inputmethod.latin.uix.settings.useDataStoreValue
+import androidx.datastore.preferences.core.floatPreferencesKey
 import org.futo.inputmethod.latin.uix.theme.KeyboardSurfaceShaderBackground
 import org.futo.inputmethod.latin.uix.theme.Typography
 import org.futo.inputmethod.latin.uix.theme.UixThemeAuto
@@ -183,6 +187,20 @@ fun navBarHeight(): Dp = with(LocalDensity.current) {
     }
 }
 
+val KeyboardBackgroundOpacity = SettingsKey(floatPreferencesKey("keyboard_background_opacity"), 1.0f)
+
+private val GestureHandleClearance = 16.dp
+
+/** Bottom space under docked keys: full height for button navigation, only enough to clear the
+ *  gesture handle otherwise (the full gesture inset showed as an opaque strip). */
+@Composable
+fun keyboardBottomInset(): Dp = with(LocalDensity.current) {
+    val tappable = WindowInsets.tappableElement.getBottom(this).toDp()
+    when {
+        tappable > 0.dp -> tappable
+        else -> minOf(navBarHeight(), GestureHandleClearance)
+    }
+}
 
 data class KeyboardPadding(
     val left: Dp,
@@ -1034,7 +1052,9 @@ class UixManager(private val latinIME: LatinIME) {
             // Blocks any input to inputDarkener within the keyboard
             .pointerInput(Unit) {}
         ) {
-            KeyboardBackground(LocalKeyboardScheme.current, latinIME.size.value)
+            Box(Modifier.matchParentSize().alpha(useDataStoreValue(KeyboardBackgroundOpacity))) {
+                KeyboardBackground(LocalKeyboardScheme.current, latinIME.size.value)
+            }
 
             CompositionLocalProvider(LocalKeyboardPadding provides KeyboardPadding(
                     left = padding.left.toDp().coerceAtLeast(0.dp),
@@ -1190,7 +1210,7 @@ class UixManager(private val latinIME: LatinIME) {
                     Icon(painterResource(R.drawable.maximize), contentDescription = stringResource(R.string.one_handed_mode_exit))
                 }
 
-                Spacer(Modifier.height(navBarHeight()))
+                Spacer(Modifier.height(keyboardBottomInset()))
             }
         }
     }
@@ -1328,7 +1348,7 @@ class UixManager(private val latinIME: LatinIME) {
                                 toggleActionsExpanded = { toggleActionsExpanded() },
                                 closeActionWindow = currWindowActionWindow.value?.let {{ closeActionWindow() }},
                                 keyboardOffset = keyboardViewOffset,
-                                keyboardHeight = (latinIME.size.value?.height ?: kbHeight.intValue) + with(LocalDensity.current) { navBarHeight().toPx().toInt() },
+                                keyboardHeight = (latinIME.size.value?.height ?: kbHeight.intValue) + with(LocalDensity.current) { keyboardBottomInset().toPx().toInt() },
                                 expandableSuggestionCfg = expandableSuggestionCfg.value
                             )
                         }
@@ -1349,7 +1369,7 @@ class UixManager(private val latinIME: LatinIME) {
                     }
 
                     if(latinIME.size.value !is FloatingKeyboardSize) {
-                        Spacer(Modifier.height(navBarHeight()))
+                        Spacer(Modifier.height(keyboardBottomInset()))
                     }
                 }
 

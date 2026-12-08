@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fork_parakeet_title" translatable="false">Parakeet TDT 0.6B v3 (sherpa-onnx)</string>
+    <string name="fork_parakeet_download" translatable="false">Tap to download the model (~640 MB, Wi-Fi recommended)</string>
+    <string name="fork_parakeet_downloading" translatable="false">Downloading… %1$d%%</string>
+    <string name="fork_parakeet_failed" translatable="false">Download failed, tap to retry</string>
+    <string name="fork_parakeet_active" translatable="false">Active voice engine. Tap to switch back to Whisper</string>
+    <string name="fork_parakeet_inactive" translatable="false">Model installed. Tap to use instead of Whisper</string>
+    <string name="fork_keyboard_opacity" translatable="false">Keyboard background opacity</string>
+</resources>

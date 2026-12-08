@@ -87,7 +87,8 @@ data class RecordingSettings(
 data class AudioRecognizerSettings(
     val modelRunConfiguration: MultiModelRunConfiguration,
     val decodingConfiguration: DecodingConfiguration,
-    val recordingConfiguration: RecordingSettings
+    val recordingConfiguration: RecordingSettings,
+    val externalRecognizer: ExternalRecognizer? = null
 )
 
 class ModelDoesNotExistException(val models: List<ModelLoader>) : Throwable()
@@ -194,6 +195,7 @@ class AudioRecognizer(
 
     @Throws(ModelDoesNotExistException::class)
     private fun verifyModelsExist() {
+        if (settings.externalRecognizer != null) return
         val modelsThatDoNotExist = mutableListOf<ModelLoader>()
 
         if (!settings.modelRunConfiguration.primaryModel.exists(context)) {
@@ -293,6 +295,7 @@ class AudioRecognizer(
     }
 
     private suspend fun preloadModels() {
+        settings.externalRecognizer?.let { it.load(); return }
         modelRunner.preload(settings.modelRunConfiguration)
     }
 
@@ -552,12 +555,12 @@ class AudioRecognizer(
 
         yield()
         val outputText = try {
-             modelRunner.run(
+            (settings.externalRecognizer?.recognize(floatArray) ?: modelRunner.run(
                 floatArray,
                 settings.modelRunConfiguration,
                 settings.decodingConfiguration,
                 runnerCallback
-            ).trim()
+            )).trim()
         }catch(e: InferenceCancelledException) {
             yield()
             return

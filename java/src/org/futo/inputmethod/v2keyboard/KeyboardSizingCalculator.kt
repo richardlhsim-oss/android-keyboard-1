@@ -221,6 +221,11 @@ fun getDefaultSettingForKind(kind: KeyboardSizeSettingKind, context: Context): S
         else -> 1.0f
     }
 
+    // Fork default: compact floating keyboard, centred horizontally
+    val floatingWidthDp = (minDimDp.value * 0.8f).coerceAtMost(320.0f)
+    val floatingHeightDp = 180.0f
+    val floatingOriginDp = Pair(((metrics.widthPixels / density) - floatingWidthDp) / 2.0f, 0.0f)
+
     val portraitSplitWidthFraction = when {
         minDimDp > 600.dp -> 3.0f / 5.0f
         else -> 4.0f / 5.0f
@@ -228,16 +233,16 @@ fun getDefaultSettingForKind(kind: KeyboardSizeSettingKind, context: Context): S
 
     return when(kind) {
         KeyboardSizeSettingKind.Portrait -> SavedKeyboardSizingSettings(
-            currentMode = KeyboardMode.Regular,
+            currentMode = KeyboardMode.Floating,
             heightMultiplier = 1.0f * oldHeightMultiplier * portraitDeviceSizeHeightMultiplier,
-            paddingDp = DpRect(2.dp + extraSidePadding, 4.dp, 2.dp + extraSidePadding, 10.dp + oldBottomOffset),
-            splitPaddingDp = DpRect(2.dp, 4.dp, 2.dp, 10.dp + oldBottomOffset),
+            paddingDp = DpRect(2.dp + extraSidePadding, 4.dp, 2.dp + extraSidePadding, 2.dp + oldBottomOffset),
+            splitPaddingDp = DpRect(2.dp, 4.dp, 2.dp, 2.dp + oldBottomOffset),
             splitWidthFraction = portraitSplitWidthFraction,
             oneHandedDirection = OneHandedDirection.Right,
             oneHandedRectDp = DpRect(4.dp, 4.dp, 364.dp, 30.dp + oldBottomOffset),
-            floatingBottomOriginDp = Pair(0.0f, 0.0f),
-            floatingHeightDp = 240.0f,
-            floatingWidthDp = 360.0f,
+            floatingBottomOriginDp = floatingOriginDp,
+            floatingHeightDp = floatingHeightDp,
+            floatingWidthDp = floatingWidthDp,
             prefersSplit = false
         )
 
@@ -249,9 +254,9 @@ fun getDefaultSettingForKind(kind: KeyboardSizeSettingKind, context: Context): S
             splitWidthFraction = 3.0f / 5.0f,
             oneHandedDirection = OneHandedDirection.Right,
             oneHandedRectDp = DpRect(4.dp, 4.dp, 364.dp, 30.dp),
-            floatingBottomOriginDp = Pair(0.0f, 0.0f),
-            floatingHeightDp = 240.0f,
-            floatingWidthDp = 360.0f,
+            floatingBottomOriginDp = floatingOriginDp,
+            floatingHeightDp = floatingHeightDp,
+            floatingWidthDp = floatingWidthDp,
             prefersSplit = true
         )
 
@@ -263,9 +268,9 @@ fun getDefaultSettingForKind(kind: KeyboardSizeSettingKind, context: Context): S
             splitWidthFraction = 3.0f / 5.0f,
             oneHandedDirection = OneHandedDirection.Right,
             oneHandedRectDp = DpRect(4.dp, 4.dp, 364.dp, 30.dp),
-            floatingBottomOriginDp = Pair(0.0f, 0.0f),
-            floatingHeightDp = 240.0f,
-            floatingWidthDp = 360.0f,
+            floatingBottomOriginDp = floatingOriginDp,
+            floatingHeightDp = floatingHeightDp,
+            floatingWidthDp = floatingWidthDp,
             prefersSplit = true
         )
     }
